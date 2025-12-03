@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../style/Robot.css";
 
 function Robot({ image }) {
@@ -11,25 +11,28 @@ function Robot({ image }) {
     },
   ]);
 
-  // 👉 Enviar al backend
+  const messageEndRef = useRef(null);
+
+  // 👉 Auto scroll hacia el último mensaje
+  useEffect(() => {
+    messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // 👉 Enviar mensaje al backend
   const sendMessage = async () => {
     if (!message.trim()) return;
 
-    // Agregar mensaje del usuario al chat
     setMessages((prev) => [...prev, { role: "user", content: message }]);
 
     try {
       const res = await fetch("http://localhost:5000/chat", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message }),
       });
 
       const data = await res.json();
 
-      // Agregar respuesta del agente
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: data.response },
@@ -68,16 +71,22 @@ function Robot({ image }) {
                 {msg.content}
               </p>
             ))}
+            <div ref={messageEndRef} />
           </div>
 
-          <input
-            type="text"
-            className="Chatinput"
-            placeholder="Escribe un mensaje..."
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          />
+          <div className="InputContainer">
+            <input
+              type="text"
+              className="Chatinput"
+              placeholder="Escribe un mensaje..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+            />
+            <button className="SendBtn" onClick={sendMessage}>
+              ➤
+            </button>
+          </div>
         </div>
       )}
     </>
