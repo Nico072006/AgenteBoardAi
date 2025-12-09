@@ -1,6 +1,6 @@
 import ollama 
 from Buscar_papers import buscar_papers,formato_resultados,mostrar_resultados,resumen_paper
-
+from Generar_Citas import generar_cita_apa,generar_bibliografia_apa,mostrar_cita_paper
 instrucciones="""
 Eres una asistente experto en investigacion academicca y cientifica .
 
@@ -19,6 +19,7 @@ se preciso, academico y siempre proporciona fuentes cuando sea posible.
 """
 
 historial=[]
+ultimo_resultado= None
 
 def chat(mensaje_user):
     mensajes=[{
@@ -75,10 +76,34 @@ while True:
             print("-"*60)
         else:
             print("No se encontro nada")
+    
+    if mensaje.lower().startswith('citar apa:'):
+        if not ultimo_resultado:
+            print("Se debe de buscar primero")
+            continue
+        try:
+            numero=int(mensaje[10:].strip())
+            if 1<=numero<=len(ultimo_resultado):
+                paper=ultimo_resultado[numero-1]
+                print(mostrar_cita_paper(paper,numero,formato='apa'))
+            else:
+                print(f"Resultado invalido")
+        except ValueError:
+            print("Error al citar")
+            continue
+    if mensaje.lower()=='bibliografia apa':
+        if not ultimo_resultado:
+            print ("Se debe de buscar primero")
+            continue
+        bibliografia=generar_bibliografia_apa(ultimo_resultado)
+        print(f"\n{bibliografia}\n")
+        continue
+
     else:
         contexto:None
         if ultimo_resultado and any(palabra in mensaje.lower( ) for palabra in ['paper','articulo','cita','referencia','estos','resultados']):
             contexto=resumen_paper(ultimo_resultado)
+
 
     respuesta=chat(mensaje)
     print(f"\n  🤖 Agent: \n {respuesta}\n")
